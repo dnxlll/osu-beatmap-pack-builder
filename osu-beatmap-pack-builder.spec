@@ -4,7 +4,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('marathon/MARATHON.mp3', 'marathon'), ('assets/icon.ico', 'assets')],
+    datas=[('marathon/MARATHON.mp3', 'marathon'), ('assets/icon.ico', 'assets'), ('assets/fonts', 'assets/fonts')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

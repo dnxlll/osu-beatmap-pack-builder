@@ -7,7 +7,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QFont, QFontDatabase, QIcon
 from PySide6.QtWidgets import QApplication
 
 from osu_pack_builder.application.add_map import add_map_to_pack as _app_add_map_to_pack
@@ -89,6 +89,11 @@ def main() -> None:
 
     qt_app = QApplication(sys.argv)
     qt_app.setStyle("Fusion")
+    fonts_dir = get_bundled_resource("assets/fonts")
+    if fonts_dir.exists():
+        for font_file in fonts_dir.glob("*.ttf"):
+            QFontDatabase.addApplicationFont(str(font_file))
+    qt_app.setFont(QFont("Inter", 10))
     qt_app.setStyleSheet(APP_QSS)
     icon_path = get_bundled_resource("assets/icon.ico")
     if icon_path.exists():

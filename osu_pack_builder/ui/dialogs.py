@@ -1,4 +1,4 @@
-"""PySide6 modal dialogs for pattern selection, paraphrasing, editing, and title cutter."""
+"""PySide6 modal dialogs styled with the Obsidian Dark + Rosa osu! design system."""
 
 from pathlib import Path
 
@@ -21,11 +21,13 @@ from PySide6.QtWidgets import (
 from osu_pack_builder.domain.models import MAX_OSU_FILENAME_LEN
 from osu_pack_builder.domain.naming import limpiar_bpm_od, normalize_pattern
 from osu_pack_builder.ui.theme import (
-    COLOR_ACCENT_BLUE,
+    COLOR_ACCENT,
+    COLOR_ACCENT_TEXT,
     COLOR_ERROR_TEXT,
     COLOR_SUCCESS,
+    COLOR_TEXT_SECONDARY,
     COLOR_WARNING,
-    PATTERN_META,
+    PATTERN_STYLE,
 )
 
 
@@ -35,39 +37,40 @@ class PatronModalDialog(QDialog):
     def __init__(self, parent: QWidget | None, map_name: str, sugerido: str = "") -> None:
         super().__init__(parent)
         self.setWindowTitle("Tipo de Patrón")
-        self.setFixedSize(480, 240)
+        self.setFixedSize(480, 235)
         self.resultado: str | None = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 18, 20, 16)
         layout.setSpacing(10)
 
-        title = QLabel("🎯 Selecciona el Tipo de Patrón")
+        title = QLabel("Selecciona el tipo de patrón")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet("font-size: 16px; font-weight: bold;")
+        title.setStyleSheet("font-size: 16px; font-weight: 700;")
         layout.addWidget(title)
 
-        subtitle = QLabel(f"¿Qué tipo de patrón corresponde a este mapa?\n{limpiar_bpm_od(map_name)}")
+        subtitle = QLabel(limpiar_bpm_od(map_name))
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         subtitle.setWordWrap(True)
-        subtitle.setStyleSheet(f"color: {COLOR_ACCENT_BLUE}; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {COLOR_ACCENT_TEXT}; font-size: 12px;")
         layout.addWidget(subtitle)
 
         row_patterns = QHBoxLayout()
         row_patterns.setSpacing(8)
-        for code, (desc, color) in PATTERN_META.items():
-            bg = COLOR_SUCCESS if code == sugerido else color
+        for code, (desc, pill_bg, pill_text) in PATTERN_STYLE.items():
+            border = COLOR_ACCENT if code == sugerido else pill_text
             btn = QPushButton(f"{code}\n({desc})")
-            btn.setMinimumHeight(52)
+            btn.setMinimumHeight(54)
             btn.setStyleSheet(
-                f"background-color: {bg}; color: white; font-weight: bold; border-radius: 6px;"
+                f"background-color: {pill_bg}; color: {pill_text}; font-weight: 700; "
+                f"border: 1px solid {border}; border-radius: 7px;"
             )
             btn.clicked.connect(lambda _=False, c=code: self._seleccionar(c))
             row_patterns.addWidget(btn)
         layout.addLayout(row_patterns)
 
         row_bottom = QHBoxLayout()
-        btn_none = QPushButton("Sin Patrón (Ninguno)")
+        btn_none = QPushButton("Sin patrón (Ninguno)")
         btn_none.clicked.connect(lambda: self._seleccionar(""))
         row_bottom.addWidget(btn_none)
 
@@ -96,7 +99,7 @@ class ParafraseoDialog(QDialog):
         max_len: int = MAX_OSU_FILENAME_LEN,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("⚠️ Nombre Demasiado Largo")
+        self.setWindowTitle("Nombre demasiado largo")
         self.setMinimumSize(540, 340)
         self.prefix_base = prefix_base
         self.max_len = max_len
@@ -106,9 +109,9 @@ class ParafraseoDialog(QDialog):
         layout.setContentsMargins(20, 18, 20, 16)
         layout.setSpacing(10)
 
-        title = QLabel("⚠️ Nombre de Archivo Demasiado Largo")
+        title = QLabel("Nombre de archivo demasiado largo")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet(f"color: {COLOR_WARNING}; font-size: 16px; font-weight: bold;")
+        title.setStyleSheet(f"color: {COLOR_WARNING}; font-size: 16px; font-weight: 700;")
         layout.addWidget(title)
 
         desc = QLabel(
@@ -117,7 +120,7 @@ class ParafraseoDialog(QDialog):
         )
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #9CA3AF; font-size: 12px;")
+        desc.setStyleSheet(f"color: {COLOR_TEXT_SECONDARY}; font-size: 12px;")
         layout.addWidget(desc)
 
         card = QFrame()
@@ -128,11 +131,11 @@ class ParafraseoDialog(QDialog):
 
         lbl_prefix = QLabel(f"Prefijo del pack ({len(self.prefix_base)} chars): {self.prefix_base}")
         lbl_prefix.setWordWrap(True)
-        lbl_prefix.setStyleSheet("color: #9CA3AF; font-size: 11px;")
+        lbl_prefix.setStyleSheet(f"color: {COLOR_TEXT_SECONDARY}; font-size: 11px;")
         card_layout.addWidget(lbl_prefix)
 
         lbl_field = QLabel("Nombre de la dificultad / versión a acortar:")
-        lbl_field.setStyleSheet("font-weight: bold;")
+        lbl_field.setStyleSheet("font-weight: 600;")
         card_layout.addWidget(lbl_field)
 
         self.entry_version = QLineEdit(version_original)
@@ -140,13 +143,13 @@ class ParafraseoDialog(QDialog):
         card_layout.addWidget(self.entry_version)
 
         self.lbl_contador = QLabel("")
-        self.lbl_contador.setStyleSheet("font-weight: bold;")
+        self.lbl_contador.setStyleSheet("font-weight: 600; font-family: 'Cascadia Mono', Consolas;")
         card_layout.addWidget(self.lbl_contador)
         layout.addWidget(card)
 
         actions = QHBoxLayout()
-        self.btn_guardar = QPushButton("✓ Usar este Nombre")
-        self.btn_guardar.setObjectName("SuccessBtn")
+        self.btn_guardar = QPushButton("Usar este nombre")
+        self.btn_guardar.setObjectName("PrimaryBtn")
         self.btn_guardar.setMinimumHeight(36)
         self.btn_guardar.clicked.connect(self._confirmar)
         actions.addWidget(self.btn_guardar, 1)
@@ -164,16 +167,20 @@ class ParafraseoDialog(QDialog):
         total_len = len(f"{self.prefix_base} [{val}].osu")
         if total_len <= self.max_len:
             self.lbl_contador.setText(
-                f"✓ Longitud total: {total_len} / {self.max_len} caracteres (Seguro para osu!)"
+                f"Longitud total: {total_len} / {self.max_len} caracteres (seguro para osu!)"
             )
-            self.lbl_contador.setStyleSheet(f"color: {COLOR_SUCCESS}; font-weight: bold;")
+            self.lbl_contador.setStyleSheet(
+                f"color: {COLOR_SUCCESS}; font-weight: 600; font-family: 'Cascadia Mono', Consolas;"
+            )
             self.btn_guardar.setEnabled(True)
         else:
             exceso = total_len - self.max_len
             self.lbl_contador.setText(
-                f"⚠️ Longitud total: {total_len} / {self.max_len} (+{exceso} exceso, ¡acorta!)"
+                f"Longitud total: {total_len} / {self.max_len} (+{exceso} exceso, acorta)"
             )
-            self.lbl_contador.setStyleSheet(f"color: {COLOR_ERROR_TEXT}; font-weight: bold;")
+            self.lbl_contador.setStyleSheet(
+                f"color: {COLOR_ERROR_TEXT}; font-weight: 600; font-family: 'Cascadia Mono', Consolas;"
+            )
             self.btn_guardar.setEnabled(False)
 
     def _confirmar(self) -> None:
@@ -214,12 +221,12 @@ class EditMapDialog(QDialog):
         layout.setContentsMargins(20, 18, 20, 16)
         layout.setSpacing(10)
 
-        title = QLabel(f"✎ Editar Mapa #{indice}")
-        title.setStyleSheet("font-size: 16px; font-weight: bold;")
+        title = QLabel(f"Editar mapa #{indice}")
+        title.setStyleSheet("font-size: 16px; font-weight: 700;")
         layout.addWidget(title)
 
         lbl_osu = QLabel("Dificultad (.osu) — actualiza audio e imagen automáticamente:")
-        lbl_osu.setStyleSheet("font-weight: bold;")
+        lbl_osu.setStyleSheet("font-weight: 600; font-size: 12px;")
         layout.addWidget(lbl_osu)
 
         self.combo_osu = QComboBox()
@@ -234,7 +241,7 @@ class EditMapDialog(QDialog):
         layout.addWidget(self.combo_osu)
 
         lbl_pat = QLabel("Tipo de patrón:")
-        lbl_pat.setStyleSheet("font-weight: bold;")
+        lbl_pat.setStyleSheet("font-weight: 600; font-size: 12px;")
         layout.addWidget(lbl_pat)
 
         self.pattern_group = QButtonGroup(self)
@@ -252,7 +259,7 @@ class EditMapDialog(QDialog):
         layout.addLayout(row_pat)
 
         lbl_ver = QLabel("Versión parafraseada (opcional):")
-        lbl_ver.setStyleSheet("font-weight: bold;")
+        lbl_ver.setStyleSheet("font-weight: 600; font-size: 12px;")
         layout.addWidget(lbl_ver)
 
         self.entry_custom = QLineEdit()
@@ -263,8 +270,8 @@ class EditMapDialog(QDialog):
         layout.addWidget(self.entry_custom)
 
         actions = QHBoxLayout()
-        btn_save = QPushButton("✓ Guardar Cambios")
-        btn_save.setObjectName("SuccessBtn")
+        btn_save = QPushButton("Guardar cambios")
+        btn_save.setObjectName("PrimaryBtn")
         btn_save.setMinimumHeight(36)
         btn_save.clicked.connect(self._guardar)
         actions.addWidget(btn_save, 1)
@@ -297,7 +304,7 @@ class TitleCutterScopeDialog(QDialog):
 
     def __init__(self, parent: QWidget | None, selection_label: str, manual_count: int) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Aplicar Cortador de Título")
+        self.setWindowTitle("Aplicar cortador de título")
         self.setFixedSize(460, 210)
         self.resultado: str | None = None
 
@@ -307,7 +314,7 @@ class TitleCutterScopeDialog(QDialog):
 
         title = QLabel(f"Aplicar cortador: '{selection_label}'")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet("font-size: 15px; font-weight: bold;")
+        title.setStyleSheet("font-size: 15px; font-weight: 700;")
         layout.addWidget(title)
 
         desc = QLabel(
@@ -315,7 +322,7 @@ class TitleCutterScopeDialog(QDialog):
             "¿Cómo deseas aplicar este recorte?"
         )
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        desc.setStyleSheet("color: #9CA3AF; font-size: 12px;")
+        desc.setStyleSheet(f"color: {COLOR_TEXT_SECONDARY}; font-size: 12px;")
         layout.addWidget(desc)
 
         btn_all = QPushButton("Parafrasear TODOS los mapas según el cortador")
@@ -325,7 +332,6 @@ class TitleCutterScopeDialog(QDialog):
         layout.addWidget(btn_all)
 
         btn_auto = QPushButton("Solo recortar los que NO tienen versión manual")
-        btn_auto.setObjectName("SuccessBtn")
         btn_auto.setMinimumHeight(34)
         btn_auto.clicked.connect(lambda: self._select("auto_only"))
         layout.addWidget(btn_auto)
@@ -352,52 +358,54 @@ class GuideDialog(QDialog):
         layout.setContentsMargins(18, 16, 18, 14)
         layout.setSpacing(10)
 
-        title = QLabel("📖 Guía paso a paso — Cómo crear tu Beatmap Pack")
-        title.setStyleSheet("font-size: 16px; font-weight: bold;")
+        title = QLabel("Guía paso a paso — Cómo crear tu Beatmap Pack")
+        title.setStyleSheet("font-size: 16px; font-weight: 700;")
         layout.addWidget(title)
 
         browser = QTextBrowser()
         browser.setStyleSheet(
-            "background-color: #1C1F24; color: #EAECEF; border: 1px solid #2B303A; "
+            "background-color: #13161C; color: #F1F3F7; border: 1px solid #1F242E; "
             "border-radius: 8px; padding: 12px; font-size: 13px;"
         )
         browser.setHtml(
-            """
-            <h3 style="color:#4DA3E8; margin-top:0;">¿Qué es el <code>init_file</code> (Carpeta Base)?</h3>
+            f"""
+            <h3 style="color:{COLOR_ACCENT_TEXT}; margin-top:0;">
+              ¿Qué es el <code>init_file</code> (Carpeta Base)?
+            </h3>
             <p>Es un mapa plantilla en tu carpeta de osu! que define el <b>Título del Pack,
             Artista, Creador, Tags</b> y la <b>carpeta destino</b> donde se guardarán
             todas las dificultades del pack.</p>
 
-            <h3 style="color:#2FA572;">Paso 1 — Crear tu <code>init_file</code> en osu!</h3>
+            <h3 style="color:{COLOR_SUCCESS};">Paso 1 — Crear tu <code>init_file</code> en osu!</h3>
             <ol>
-              <li>Pulsa <b>⬇ MARATHON.mp3 (10m)</b> en la sección 1 y guarda el audio.</li>
+              <li>Ve a <b>Carpeta base</b>, pulsa <b>Descargar MARATHON.mp3 (10m)</b> y guarda el audio.</li>
               <li>Arrastra ese <code>MARATHON.mp3</code> dentro de <b>osu!</b> para crear un mapa nuevo.</li>
               <li>En el editor, llena los metadatos del pack (<i>Title, Artist, Creator, Tags</i>),
-                  pon una dificultad llamada por ejemplo <code>delete</code> y guarda (<b>Ctrl+S</b>).</li>
+                  pon una dificultad llamada <code>delete</code> y guarda (<b>Ctrl+S</b>).</li>
             </ol>
 
-            <h3 style="color:#2FA572;">Paso 2 — Seleccionar la Carpeta Base</h3>
+            <h3 style="color:{COLOR_SUCCESS};">Paso 2 — Seleccionar la Carpeta Base</h3>
             <ol>
-              <li>En <b>1. Carpeta Base (init_file)</b>, busca esa carpeta en <i>Songs</i>
+              <li>En la pestaña <b>Carpeta base</b>, busca esa carpeta en <i>Songs</i>
                   (o usa <b>Examinar...</b>).</li>
               <li>Si tiene varios archivos <code>.osu</code>, selecciona tu plantilla.</li>
             </ol>
 
-            <h3 style="color:#2FA572;">Paso 3 — Añadir y organizar tus mapas</h3>
+            <h3 style="color:{COLOR_SUCCESS};">Paso 3 — Añadir y organizar tus mapas</h3>
             <ol>
-              <li>En <b>2. Buscar y Añadir Mapas</b>, busca canciones en <i>Songs</i>
-                  (o arrastra la carpeta del mapa directamente al panel).</li>
+              <li>En <b>Añadir mapa</b> (o pulsa <b>Ctrl+K</b>), busca canciones en <i>Songs</i>
+                  o arrastra la carpeta del mapa directamente al panel.</li>
               <li>Elige la dificultad <code>.osu</code>, selecciona el patrón
                   (<b>DJ</b>, <b>CJ</b>, <b>SJ</b>, <b>ANCHOR</b>) y pulsa
-                  <b>+ Añadir Dificultad al Pack</b>.</li>
-              <li>Usa las fichas de la derecha para editar (<b>✎</b>), quitar (<b>✕</b>)
-                  o filtrar por patrón, y ajusta el <b>Cortador de Nombre</b> si lo deseas.</li>
+                  <b>+ Añadir dificultad al pack</b>.</li>
+              <li>Verás el progreso en vivo a la derecha y en la pestaña <b>Mapas</b>
+                  podrás editar (<b>✎</b>), quitar (<b>✕</b>) o filtrar por patrón.</li>
             </ol>
 
-            <h3 style="color:#2FA572;">Paso 4 — Generar el Pack</h3>
+            <h3 style="color:{COLOR_SUCCESS};">Paso 4 — Generar el Pack</h3>
             <ol>
-              <li>Pulsa <b>⚡ Generar Pack de Mapas Final</b>.</li>
-              <li>Si algún nombre supera los 125 caracteres seguros para osu!,
+              <li>Pulsa <b>Generar Pack</b> arriba a la derecha.</li>
+              <li>Si algún nombre supera los {MAX_OSU_FILENAME_LEN} caracteres seguros para osu!,
                   se abrirá un cuadro para acortarlo.</li>
               <li>Al terminar, abre <b>osu!</b> (pulsa <b>F5</b> si hace falta) y borra
                   la dificultad plantilla <code>delete</code> dentro del juego.</li>
